@@ -42,6 +42,41 @@
   let touchStart=null;canvas.addEventListener('touchstart',e=>{touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});canvas.addEventListener('touchend',e=>{if(!touchStart)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;const d=Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)};if(running&&!(d.x===-dir.x&&d.y===-dir.y))nextDir=d;touchStart=null;},{passive:true});
   reset();
 
+
+  // Touch controls for the Snake game.
+  const touchDirections = {up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+  $$('[data-dir]').forEach(button => {
+    const steer = e => {
+      e.preventDefault();
+      const d = touchDirections[button.dataset.dir];
+      if (running && d && !(d.x === -dir.x && d.y === -dir.y)) nextDir = d;
+    };
+    button.addEventListener('pointerdown', steer);
+    button.addEventListener('click', steer);
+  });
+
+  // Legal information dialogs.
+  let activeModal = null;
+  function closeModal(){
+    if(!activeModal) return;
+    activeModal.classList.remove('open');
+    activeModal.setAttribute('aria-hidden','true');
+    document.body.classList.remove('modal-open');
+    activeModal = null;
+  }
+  $$('[data-modal]').forEach(button => button.addEventListener('click', () => {
+    closeModal();
+    activeModal = document.getElementById(button.dataset.modal);
+    if(!activeModal) return;
+    activeModal.classList.add('open');
+    activeModal.setAttribute('aria-hidden','false');
+    document.body.classList.add('modal-open');
+    const close = activeModal.querySelector('.modal-close');
+    close?.focus();
+  }));
+  $$('.legal-modal [data-close-modal]').forEach(button => button.addEventListener('click', closeModal));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
   // Hidden keyboard sequence: S H A R A
   let typed='';const secret='shara';document.addEventListener('keydown',e=>{if(e.key.length!==1)return;typed=(typed+e.key.toLowerCase()).slice(-secret.length);if(typed===secret){$('#konami').classList.add('show');document.body.classList.toggle('secret-mode');setTimeout(()=>$('#konami').classList.remove('show'),2600);typed='';}});
   // Clicking the logo five times reveals a small easter egg.
