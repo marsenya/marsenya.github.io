@@ -55,6 +55,149 @@
     button.addEventListener('click', steer);
   });
 
+
+  // New Year countdown: the target midnight is computed in the visitor's local time zone.
+  const countdownEls = {days:$('#nyDays'),hours:$('#nyHours'),minutes:$('#nyMinutes'),seconds:$('#nySeconds'),year:$('#newyearYear'),local:$('#newyearLocal')};
+  function updateNewYearCountdown(){
+    const now = new Date();
+    const targetYear = now.getFullYear() + 1;
+    const target = new Date(targetYear, 0, 1, 0, 0, 0, 0);
+    let remaining = Math.max(0, target.getTime() - now.getTime());
+    const day = 86400000, hour = 3600000, minute = 60000;
+    const days = Math.floor(remaining / day); remaining -= days * day;
+    const hours = Math.floor(remaining / hour); remaining -= hours * hour;
+    const minutes = Math.floor(remaining / minute); remaining -= minutes * minute;
+    const seconds = Math.floor(remaining / 1000);
+    countdownEls.days.textContent = String(days).padStart(2,'0');
+    countdownEls.hours.textContent = String(hours).padStart(2,'0');
+    countdownEls.minutes.textContent = String(minutes).padStart(2,'0');
+    countdownEls.seconds.textContent = String(seconds).padStart(2,'0');
+    countdownEls.year.textContent = String(targetYear);
+    if(countdownEls.local){
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      countdownEls.local.textContent = zone ? 'ЛОКАЛЬНОЕ ВРЕМЯ · ' + zone.replaceAll('_',' ') : 'ПО ВРЕМЕНИ ТВОЕГО УСТРОЙСТВА';
+    }
+  }
+  updateNewYearCountdown();
+  setInterval(updateNewYearCountdown,1000);
+
+  // Lightweight canvas snowfall across the page. It respects reduced-motion settings.
+  const snowCanvas = $('#snowCanvas');
+  if(snowCanvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const snowCtx = snowCanvas.getContext('2d');
+    let flakes = [], snowWidth = innerWidth, snowHeight = innerHeight, snowFrame = 0;
+    function resizeSnow(){
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.6);
+      snowWidth = innerWidth; snowHeight = innerHeight;
+      snowCanvas.width = Math.round(snowWidth * ratio); snowCanvas.height = Math.round(snowHeight * ratio);
+      snowCtx.setTransform(ratio,0,0,ratio,0,0);
+      const count = Math.min(95, Math.max(32, Math.round(snowWidth / 13)));
+      flakes = Array.from({length:count},()=>({x:Math.random()*snowWidth,y:Math.random()*snowHeight,r:Math.random()*2.2+.65,s:Math.random()*.75+.3,w:Math.random()*1.1+.25,p:Math.random()*Math.PI*2,a:Math.random()*.52+.18}));
+    }
+    function drawSnow(){
+      snowCtx.clearRect(0,0,snowWidth,snowHeight);
+      for(const f of flakes){
+        f.p += .012 * f.s; f.y += f.s; f.x += Math.sin(f.p)*f.w*.45;
+        if(f.y > snowHeight + 5){f.y=-6;f.x=Math.random()*snowWidth;}
+        if(f.x < -5)f.x=snowWidth+5; if(f.x > snowWidth+5)f.x=-5;
+        snowCtx.globalAlpha=f.a; snowCtx.fillStyle='#e7eaff'; snowCtx.beginPath(); snowCtx.arc(f.x,f.y,f.r,0,Math.PI*2); snowCtx.fill();
+        if(f.r>1.8){snowCtx.globalAlpha=f.a*.45;snowCtx.strokeStyle='#a9e8e4';snowCtx.lineWidth=.55;snowCtx.beginPath();snowCtx.moveTo(f.x-3,f.y);snowCtx.lineTo(f.x+3,f.y);snowCtx.moveTo(f.x,f.y-3);snowCtx.lineTo(f.x,f.y+3);snowCtx.stroke();}
+      }
+      snowCtx.globalAlpha=1; snowFrame=requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); drawSnow();
+    let resizeSnowTimer; window.addEventListener('resize',()=>{clearTimeout(resizeSnowTimer);resizeSnowTimer=setTimeout(resizeSnow,120);},{passive:true});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(snowFrame);}else{cancelAnimationFrame(snowFrame);drawSnow();}});
+  }
+
+  // Winter mini-game: move the sleigh to catch gifts and avoid coal.
+  const giftCanvas = $('#giftGame'), giftCtx = giftCanvas?.getContext('2d');
+  const giftMessage = $('#giftMessage'), giftScoreEl = $('#giftScore'), giftLivesEl = $('#giftLives');
+  let giftRunning=false, giftFrame=0, giftLastTime=0, giftSpawnTime=0, giftScore=0, giftLives=3, sleighX=240, giftMove=0, giftItems=[], pointerSleigh=false;
+  const GIFT_W=480, GIFT_H=320;
+  function drawGiftScene(){
+    if(!giftCtx)return;
+    const g=giftCtx, bg=g.createLinearGradient(0,0,0,GIFT_H);bg.addColorStop(0,'#111a2b');bg.addColorStop(1,'#101522');g.fillStyle=bg;g.fillRect(0,0,GIFT_W,GIFT_H);
+    for(let i=0;i<38;i++){const x=(i*83+27)%GIFT_W,y=(i*47+18)%245;g.fillStyle=i%3===0?'rgba(67,217,208,.42)':'rgba(190,181,255,.48)';g.fillRect(x,y,2,2);}
+    g.fillStyle='rgba(190,199,230,.12)';g.beginPath();g.moveTo(0,290);g.quadraticCurveTo(100,270,190,291);g.quadraticCurveTo(310,312,480,282);g.lineTo(480,320);g.lineTo(0,320);g.fill();
+    for(const item of giftItems){
+      g.save();g.translate(item.x,item.y);
+      if(item.type==='coal'){
+        g.fillStyle='#3b4050';g.beginPath();g.moveTo(-12,7);g.lineTo(-8,-8);g.lineTo(4,-12);g.lineTo(13,-3);g.lineTo(10,9);g.lineTo(-2,13);g.closePath();g.fill();g.strokeStyle='#85899d';g.lineWidth=1;g.stroke();
+      }else{
+        const colors=['#9278eb','#42bfb9','#c18be8','#d96da8'];g.fillStyle=colors[item.tint%colors.length];g.fillRect(-11,-9,22,19);g.fillStyle='#e2d9ff';g.fillRect(-2,-9,4,19);g.fillRect(-11,-2,22,4);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1;g.strokeRect(-11,-9,22,19);g.beginPath();g.ellipse(-4,-12,4,3,-.4,0,Math.PI*2);g.ellipse(4,-12,4,3,.4,0,Math.PI*2);g.fillStyle='#b9a5ff';g.fill();
+      }
+      g.restore();
+    }
+    // Sleigh / catcher
+    g.save();g.translate(sleighX,278);g.shadowColor='#43d9d0';g.shadowBlur=14;g.strokeStyle='#78e4dc';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(-38,9);g.quadraticCurveTo(-26,23,20,18);g.quadraticCurveTo(39,16,43,4);g.stroke();g.shadowBlur=0;g.fillStyle='#8c79e4';g.beginPath();g.moveTo(-31,-3);g.lineTo(29,-3);g.lineTo(22,12);g.lineTo(-23,12);g.closePath();g.fill();g.fillStyle='#b9a5ff';g.fillRect(-4,-17,8,15);g.restore();
+  }
+  function giftOverlay(text){giftMessage.textContent=text;giftMessage.classList.remove('hidden');}
+  function stopGiftGame(showText=false){if(!giftRunning)return;giftRunning=false;cancelAnimationFrame(giftFrame);if(showText)giftOverlay('ИГРА ПРИОСТАНОВЛЕНА · НАЖМИ «НАЧАТЬ ИГРУ»');}
+  function finishGiftGame(){giftRunning=false;cancelAnimationFrame(giftFrame);drawGiftScene();giftOverlay('ИГРА ОКОНЧЕНА · ПОДАРКОВ: '+giftScore+' · ПОПРОБУЙ ЕЩЁ РАЗ');}
+  function updateGiftGame(time){
+    if(!giftRunning)return;
+    const dt=Math.min(.04,(time-giftLastTime)/1000||.016);giftLastTime=time;
+    sleighX=Math.max(42,Math.min(GIFT_W-42,sleighX+giftMove*300*dt));
+    giftSpawnTime+=dt*1000;
+    const spawnEvery=Math.max(340,760-giftScore*9);
+    if(giftSpawnTime>spawnEvery){giftSpawnTime=0;giftItems.push({x:24+Math.random()*(GIFT_W-48),y:-18,type:Math.random()<.19?'coal':'gift',tint:Math.floor(Math.random()*4),speed:105+Math.random()*48+giftScore*2});}
+    for(let i=giftItems.length-1;i>=0;i--){const item=giftItems[i];item.y+=item.speed*dt;
+      if(item.y>=266&&item.y<=301&&Math.abs(item.x-sleighX)<47){if(item.type==='gift'){giftScore++;giftScoreEl.textContent=String(giftScore).padStart(2,'0');}else{giftLives--;giftLivesEl.textContent=String(giftLives).padStart(2,'0');}giftItems.splice(i,1);continue;}
+      if(item.y>GIFT_H+15){if(item.type==='gift'){giftLives--;giftLivesEl.textContent=String(giftLives).padStart(2,'0');}giftItems.splice(i,1);}
+    }
+    drawGiftScene();
+    if(giftLives<=0){finishGiftGame();return;}
+    giftFrame=requestAnimationFrame(updateGiftGame);
+  }
+  function startGiftGame(){
+    if(running){running=false;clearInterval(loop);$('#pauseGame').textContent='ПАУЗА';message.textContent='ЗМЕЙКА ОСТАНОВЛЕНА';message.classList.remove('hidden');}
+    cancelAnimationFrame(giftFrame);giftRunning=true;giftScore=0;giftLives=3;sleighX=240;giftMove=0;giftItems=[];giftSpawnTime=0;giftLastTime=performance.now();
+    giftScoreEl.textContent='00';giftLivesEl.textContent='03';giftMessage.classList.add('hidden');drawGiftScene();giftFrame=requestAnimationFrame(updateGiftGame);
+  }
+  $('#startGiftGame')?.addEventListener('click',startGiftGame);
+  $('#startGame')?.addEventListener('click',()=>stopGiftGame(true));
+  document.addEventListener('keydown',e=>{
+    if(!giftRunning)return;const key=e.key.toLowerCase();
+    if(key==='arrowleft'||key==='a'){giftMove=-1;e.preventDefault();}
+    else if(key==='arrowright'||key==='d'){giftMove=1;e.preventDefault();}
+  });
+  document.addEventListener('keyup',e=>{if(['arrowleft','arrowright','a','d'].includes(e.key.toLowerCase()))giftMove=0;});
+  const giftPad=$('#giftPad');
+  $$('[data-gift-dir]').forEach(button=>{
+    const setMove=e=>{e.preventDefault();giftMove=button.dataset.giftDir==='left'?-1:1;};
+    const stopMove=()=>{giftMove=0;};
+    button.addEventListener('pointerdown',setMove);button.addEventListener('pointerup',stopMove);button.addEventListener('pointerleave',stopMove);button.addEventListener('pointercancel',stopMove);
+  });
+  if(giftCanvas){
+    const moveSleigh=e=>{const rect=giftCanvas.getBoundingClientRect();sleighX=Math.max(42,Math.min(GIFT_W-42,(e.clientX-rect.left)/rect.width*GIFT_W));};
+    giftCanvas.addEventListener('pointerdown',e=>{pointerSleigh=true;moveSleigh(e);giftCanvas.setPointerCapture?.(e.pointerId);});
+    giftCanvas.addEventListener('pointermove',e=>{if(pointerSleigh)moveSleigh(e);});
+    ['pointerup','pointercancel'].forEach(name=>giftCanvas.addEventListener(name,()=>pointerSleigh=false));
+  }
+  drawGiftScene();
+
+  // Interactive wish tree. Wishes stay in JavaScript memory only; nothing is sent or persisted.
+  const wishForm=$('#wishForm'), wishInput=$('#wishInput'), wishChars=$('#wishChars'), wishTreeArt=$('#wishTreeArt'), ornaments=$('#treeOrnaments'), wishDisplay=$('#wishDisplay'), clearWishes=$('#clearWishes');
+  const wishSlots=[[43,31],[57,36],[50,44],[35,49],[65,51],[44,58],[57,63],[27,64],[73,66],[41,72],[60,76],[50,82]];
+  const wishColors=['#b5a0ff','#43d9d0','#ff77bd','#8bdbd4','#d4c5ff','#e5a2d0'];
+  let wishes=[];
+  function showWish(index){const wish=wishes[index];if(!wish)return;wishDisplay.innerHTML='<span class="wish-display-label">ЖЕЛАНИЕ НА ЁЛОЧКЕ</span><p></p><small></small>';wishDisplay.querySelector('p').textContent=wish.text;wishDisplay.querySelector('small').textContent=wish.category;}
+  function renderWishTree(){
+    ornaments.innerHTML='';
+    wishes.forEach((wish,index)=>{const slot=wishSlots[index%wishSlots.length];const button=document.createElement('button');button.type='button';button.className='tree-bauble';button.style.left=slot[0]+'%';button.style.top=slot[1]+'%';button.style.background=wishColors[index%wishColors.length];button.style.color=wishColors[index%wishColors.length];button.textContent='✦';button.setAttribute('aria-label','Показать желание '+(index+1));button.title='Желание '+(index+1);button.addEventListener('click',()=>showWish(index));ornaments.append(button);});
+    clearWishes.hidden=wishes.length===0;
+  }
+  wishInput?.addEventListener('input',()=>{wishChars.textContent=String(wishInput.value.length);});
+  wishForm?.addEventListener('submit',e=>{
+    e.preventDefault();const text=wishInput.value.trim();if(!text){wishInput.focus();return;}
+    wishes.push({text,category:$('#wishCategory').value});if(wishes.length>wishSlots.length)wishes.shift();renderWishTree();showWish(wishes.length-1);
+    wishInput.value='';wishChars.textContent='0';
+    wishDisplay.classList.remove('wish-pop');void wishDisplay.offsetWidth;wishDisplay.classList.add('wish-pop');
+  });
+  $('#treeStar')?.addEventListener('click',()=>{wishInput?.focus();wishDisplay.querySelector('p').textContent='Загадай желание — звёздочка уже слушает.';});
+  clearWishes?.addEventListener('click',()=>{wishes=[];renderWishTree();wishDisplay.innerHTML='<span class="wish-display-label">ПОСЛЕДНЕЕ ЖЕЛАНИЕ</span><p>Ёлочка снова свободна для новых желаний.</p>';});
+
   // Legal information dialogs.
   let activeModal = null;
   function closeModal(){

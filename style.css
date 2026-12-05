@@ -6,3 +6,84 @@
 /* Update: touch controls, legal dialogs and attribution */
 .platform-disclaimer{margin:18px 0 0;padding:14px 17px;border:1px solid #ffffff12;background:#121522;color:#85899e;font-size:9px;line-height:1.8}.platform-disclaimer a{color:#b4a4ff;text-decoration:none}.donate-note a,.security-foot a{color:#b8a8ff;text-decoration:none}.touch-pad{display:none;align-items:center;flex-direction:column;gap:7px;padding:12px 0 3px;touch-action:manipulation}.touch-pad>div{display:flex;gap:7px}.touch-pad button{width:48px;height:42px;border:1px solid #8271cb66;border-radius:10px;background:#1a1d2d;color:#d9d2ff;font-size:16px;box-shadow:0 4px 14px #0003;touch-action: manipulation;user-select:none;-webkit-user-select:none}.touch-pad button:active{background:#55458c;transform:scale(.96)}#game{touch-action:none}.legal-links{display:flex;gap:12px;flex-wrap:wrap;width:100%;padding-top:5px}.legal-links button{border:0;background:none;padding:0;color:#9da0b2;text-decoration:underline;text-decoration-color:#555a70;text-underline-offset:4px;font:inherit;font-size:9px;cursor:pointer}.legal-links button:hover{color:#c3b5ff}.legal-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}.legal-modal.open{display:flex}.legal-backdrop{position:absolute;inset:0;background:#05060bdc;backdrop-filter:blur(8px)}.legal-window{position:relative;width:min(620px,100%);max-height:min(78vh,720px);overflow:auto;padding:35px;background:#171827;border:1px solid #a28cff55;box-shadow:0 25px 100px #0009;animation:modalIn .25s ease-out}.legal-window h2{font:500 clamp(22px,4vw,30px) Unbounded;line-height:1.3;margin:18px 35px 22px 0}.legal-window p{font-size:12px;line-height:1.85;color:#b1b3c3}.legal-window a{color:#b8a8ff}.modal-close{position:absolute;right:17px;top:12px;border:0;background:none;color:#c5c6d3;font-size:30px;cursor:pointer}.modal-close:hover{color:#fff}body.modal-open{overflow:hidden}@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.touch-pad{display:flex}.game-controls{align-items:center;gap:8px}.game-controls>span{font-size:7px;letter-spacing:.5px}.legal-window{padding:27px 22px}.legal-links{gap:10px 16px}.platform-disclaimer{font-size:9px}}
+
+
+/* WINTER EDITION — snow, countdown, winter arcade and interactive wish tree */
+.newyear-bar{min-height:44px;position:absolute;z-index:105;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:25px;padding:5px 6.5%;background:linear-gradient(90deg,rgba(23,24,39,.97),rgba(22,31,43,.96),rgba(23,24,39,.97));border-bottom:1px solid rgba(155,123,255,.25);box-shadow:0 6px 24px #0002}
+.newyear-bar:before,.newyear-bar:after{content:"✧";color:var(--b);font-size:13px;opacity:.8}
+.newyear-label{display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:1.6px;color:#c9c4df;font-weight:800;white-space:nowrap}
+.newyear-label b{color:#b6a4ff;font:600 9px Unbounded;letter-spacing:.5px}
+.newyear-flake{color:var(--b);font-size:14px;animation:flakeTurn 7s linear infinite}
+.newyear-clock{display:flex;align-items:center;gap:8px}
+.newyear-clock>i{font-style:normal;color:#777b91;font:500 13px Unbounded;transform:translateY(-4px)}
+.count-unit{display:flex;align-items:baseline;gap:4px;min-width:42px}
+.count-unit b{font:600 14px Unbounded;color:#f2efff;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.count-unit small{font-size:6px;letter-spacing:1px;color:#858ba1}
+.newyear-local{font-size:7px;letter-spacing:1.1px;color:#777e96;white-space:nowrap}
+@keyframes flakeTurn{to{transform:rotate(360deg)}}
+.topbar{top:44px}
+.snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:.7}
+.winter-chip{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:8px 12px;border:1px solid rgba(67,217,208,.2);background:linear-gradient(90deg,rgba(155,123,255,.1),rgba(67,217,208,.06));color:#a7adbf;font-size:8px;letter-spacing:1.6px}
+.winter-chip span{color:var(--b);font-size:13px;animation:flakeTurn 9s linear infinite}
+.hero-copy .winter-chip{margin-top:22px}
+.hero-art:after{content:"❄";position:absolute;right:12%;top:5%;font-size:22px;color:#8fdddc;opacity:.7;text-shadow:0 0 18px #43d9d0;animation:snowDrift 5s ease-in-out infinite}
+@keyframes snowDrift{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(-9px,12px,0) rotate(22deg)}}
+.interest-card:after{content:"✧";position:absolute;right:19px;bottom:15px;color:#9e8aff;font-size:17px;opacity:.35;transition:.3s}
+.interest-card:hover:after{opacity:.9;transform:rotate(35deg) scale(1.2)}
+.shortcut-card:before{content:"❄";position:absolute;right:-5px;bottom:-37px;font-size:125px;color:#9d8aff;opacity:.045;transform:rotate(15deg);pointer-events:none}
+.gift-game-panel{display:grid;grid-template-columns:.75fr 1.25fr;gap:34px;padding:32px;margin-top:22px;background:linear-gradient(115deg,#182339,#202039 58%,#142b30);border:1px solid rgba(67,217,208,.22);position:relative;overflow:hidden}
+.gift-game-panel:before{content:"✦  ❄  ✧  ❄  ✦";position:absolute;right:24px;top:13px;color:#a99aff;opacity:.2;font-size:20px;letter-spacing:13px;pointer-events:none}
+.gift-game-info{position:relative;z-index:1;align-self:center}
+.gift-game-info h3{font:500 clamp(29px,4vw,43px)/1.2 Unbounded;letter-spacing:-2px;margin:21px 0 14px}
+.gift-game-info p{max-width:290px;color:#a4a8ba;font-size:11px;line-height:1.9;margin:0 0 23px}
+.gift-game-wrap{position:relative;z-index:1;min-width:0;padding:13px;background:#0b1019;border:1px solid #ffffff18}
+#giftGame{display:block;width:100%;max-width:480px;aspect-ratio:3/2;margin:auto;background:#101624;border:1px solid #ffffff0d;touch-action:none;cursor:crosshair}
+.gift-game-controls{display:flex;justify-content:space-between;gap:12px;padding:10px 3px 2px;color:#788198;font-size:7px;letter-spacing:.8px}
+.gift-game-wrap .game-top{font-size:7px}
+#giftScore{color:var(--b)}#giftLives{color:#ff9acb}
+.gift-game-message{position:absolute;inset:43px 13px 53px;display:grid;place-items:center;text-align:center;padding:20px;background:rgba(9,13,22,.74);backdrop-filter:blur(2px);color:#e2def6;font:700 9px Manrope;letter-spacing:1.5px;pointer-events:none}
+.gift-game-message.hidden{display:none}
+.gift-touch-pad{display:none;justify-content:center;gap:12px;padding:10px 0 2px;touch-action:manipulation}
+.gift-touch-pad button{width:62px;height:40px;border:1px solid #8271cb66;border-radius:10px;background:#1a1d2d;color:#d9d2ff;font-size:17px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.gift-touch-pad button:active{background:#55458c;transform:scale(.96)}
+.wish-tree-section{padding-top:120px}
+.wish-tree-panel{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center;padding:38px;background:radial-gradient(ellipse at 28% 50%,rgba(67,217,208,.07),transparent 55%),linear-gradient(140deg,#171a2b,#141623);border:1px solid rgba(155,123,255,.3);position:relative;overflow:hidden}
+.wish-tree-panel:after{content:"";position:absolute;width:260px;height:260px;left:10%;bottom:-205px;border-radius:50%;background:#8675ff22;filter:blur(40px);pointer-events:none}
+.wish-tree-art-wrap{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.wish-tree-art{width:min(100%,360px);aspect-ratio:320/390;position:relative;filter:drop-shadow(0 15px 35px rgba(67,217,208,.09))}
+.wish-tree-art>svg{width:100%;height:100%;display:block;overflow:visible}
+.tree-star-button{position:absolute;left:50%;top:1%;transform:translateX(-50%);width:38px;height:38px;border:0;border-radius:50%;background:rgba(155,123,255,.12);color:#e0d7ff;font-size:24px;text-shadow:0 0 15px #b19aff;cursor:pointer;animation:starPulse 2.4s ease-in-out infinite}
+@keyframes starPulse{0%,100%{filter:drop-shadow(0 0 4px #aa9aff);transform:translateX(-50%) scale(1)}50%{filter:drop-shadow(0 0 12px #43d9d0);transform:translateX(-50%) scale(1.16)}}
+.tree-ornaments{position:absolute;inset:0;pointer-events:none}
+.tree-bauble{position:absolute;display:grid;place-items:center;width:25px;height:25px;border:1px solid #ffffff80;border-radius:50%;padding:0;color:#141624;font-size:11px;font-weight:900;cursor:pointer;pointer-events:auto;box-shadow:0 0 13px currentColor, inset 0 0 7px #fff8;animation:baubleIn .35s cubic-bezier(.2,.8,.2,1) both;transform:translate(-50%,-50%)}
+.tree-bauble:nth-child(3n){width:21px;height:21px}
+.tree-bauble:focus-visible,.tree-star-button:focus-visible{outline:2px solid white;outline-offset:3px}
+@keyframes baubleIn{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+.tree-sparkle{position:absolute;color:#b8adff;text-shadow:0 0 12px #9b7bff;animation:sparkleFloat 3s ease-in-out infinite}
+.sparkle-one{left:10%;top:20%;font-size:19px}.sparkle-two{right:7%;top:42%;font-size:24px;animation-delay:1s}
+@keyframes sparkleFloat{0%,100%{transform:translateY(0) rotate(0);opacity:.5}50%{transform:translateY(-10px) rotate(35deg);opacity:1}}
+.tree-ground{display:flex;align-items:center;gap:12px;color:#777f99;font-size:7px;letter-spacing:2px;margin-top:-3px}
+.tree-ground span{color:var(--b)}
+.wish-form-wrap{position:relative;z-index:1}
+.wish-form-kicker{display:flex;align-items:center;color:#b6b1cc;font-size:8px;letter-spacing:2px;margin-bottom:18px}
+.wish-form{display:flex;flex-direction:column;gap:11px}
+.wish-form>label{font:500 15px Unbounded;color:#eeeafa}
+.wish-form textarea{width:100%;resize:vertical;min-height:100px;border:1px solid rgba(155,123,255,.3);background:#0d101c;color:#f4f3fa;padding:14px 15px;font:12px/1.7 Manrope;outline:none;border-radius:2px}
+.wish-form textarea:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(67,217,208,.08)}
+.wish-form textarea::placeholder{color:#6f758a}
+.wish-form-meta{display:flex;align-items:center;gap:12px;color:#777d92;font-size:8px;letter-spacing:1px}
+.wish-form-meta>span{margin-right:auto;font-variant-numeric:tabular-nums}
+.wish-form-meta b{color:var(--b)}
+.wish-category-label{color:#7d8298}
+.wish-form select{max-width:150px;border:1px solid #ffffff22;background:#171b2a;color:#c8c3dc;padding:8px 10px;font:10px Manrope;outline:none}
+.wish-submit{align-self:flex-start;margin-top:5px}
+.wish-display{min-height:93px;margin-top:22px;padding:15px 17px;border-left:2px solid var(--b);background:rgba(67,217,208,.055)}
+.wish-display-label{color:#7c879c;font-size:7px;letter-spacing:1.7px}
+.wish-display p{color:#d5d2e6;font-size:12px;line-height:1.75;margin:8px 0 0;overflow-wrap:anywhere}
+.wish-display small{display:block;color:#9a8bce;font-size:8px;letter-spacing:1px;margin-top:6px}
+.wish-clear{border:0;background:none;color:#9da1b3;text-decoration:underline;text-underline-offset:3px;font:9px Manrope;margin-top:12px;padding:0;cursor:pointer}
+.wish-clear:hover{color:#d2c8ff}
+.wish-privacy-note{color:#6e7489;font-size:8px;line-height:1.7;margin:15px 0 0}
+@media(max-width:800px){.gift-game-panel{grid-template-columns:1fr;gap:20px}.gift-game-info p{max-width:510px}.wish-tree-panel{gap:25px;padding:28px}.wish-tree-art{width:min(100%,315px)}}
+@media(max-width:560px){.newyear-bar{min-height:42px;gap:9px;padding:5px 10px}.newyear-bar:before,.newyear-bar:after{display:none}.newyear-label{font-size:7px;gap:5px;letter-spacing:1px}.newyear-label b{font-size:8px}.newyear-clock{gap:4px}.count-unit{min-width:auto;gap:2px;flex-direction:column;align-items:center}.count-unit b{font-size:11px}.count-unit small{font-size:5px;letter-spacing:.5px}.newyear-clock>i{font-size:10px;transform:translateY(-3px)}.newyear-local{display:none}.topbar{top:42px}.hero{padding-top:145px}.winter-chip{margin-top:16px;font-size:7px}.hero-art:after{right:11%;top:1%}.gift-game-panel{padding:20px 14px;gap:15px}.gift-game-wrap{padding:8px}.gift-game-controls{font-size:6px;letter-spacing:.3px;flex-wrap:wrap}.gift-game-message{inset:36px 8px 90px;font-size:8px}.gift-touch-pad{display:flex}.wish-tree-section{padding-top:85px}.wish-tree-panel{grid-template-columns:1fr;padding:22px 17px;gap:25px}.wish-tree-art{width:min(100%,300px)}.wish-form-wrap{width:100%}.wish-form>label{font-size:13px}.tree-ground{font-size:6px;letter-spacing:1.3px}.tree-bauble{width:23px;height:23px}}
+@media(prefers-reduced-motion:reduce){.snow-canvas{display:none}.newyear-flake,.winter-chip span,.hero-art:after,.tree-star-button,.tree-sparkle,.tree-bauble{animation:none!important}}
